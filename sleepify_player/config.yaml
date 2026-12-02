@@ -1,5 +1,5 @@
 name: Sleepify Player
-version: "0.10.7-1"
+version: "0.10.7-2"
 slug: sleepify_player
 description: Headless Spotify Connect receiver (go-librespot) for the Sleepify integration
 url: https://github.com/devgianlu/go-librespot
