@@ -109,13 +109,16 @@ async def run(ctrl) -> None:
         t = await _until(lambda: ctrl.state != "running" and not ctrl.bot_playing, e0 + 90)
         r["end_delay_s"] = round(t - e0, 1) if t else None
         r["end_pass"] = t is not None and t - e0 <= 60
-    finally:
-        r["observed_minutes"] = round(ctrl.test_observed / 60, 1)
-        r["transitions"] = [f"{dt_util.utc_from_timestamp(ts).isoformat(timespec='seconds')} {a} → {b}: {why}"
-                            for ts, a, b, why in ctrl.test.get("transitions", [])]
-        ctrl.test = None
-        ctrl.data.pop("test_window", None)
-        await ctrl.tick()
+    except Exception as err:
+        r["error"] = repr(err)
+    # Not in a finally: on CancelledError (HA stopping) the stored window must survive so the test window
+    # resumes after the restart (proof 4b).
+    r["observed_minutes"] = round(ctrl.test_observed / 60, 1)
+    r["transitions"] = [f"{dt_util.utc_from_timestamp(ts).isoformat(timespec='seconds')} {a} → {b}: {why}"
+                        for ts, a, b, why in ctrl.test.get("transitions", [])]
+    ctrl.test = None
+    ctrl.data.pop("test_window", None)
+    await ctrl.tick()
 
     # Proof 1: what Spotify logged for the window (recently-played lags, so wait)
     phase("waiting 10 minutes for Spotify's log")
