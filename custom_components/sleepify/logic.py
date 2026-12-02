@@ -6,9 +6,8 @@ Durations are seconds (float). Persisted structures are plain JSON-able dicts/li
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
-UTC = timezone.utc
 BOT_SLACK_S = 300  # a logged play belongs to a bot session if played_at is within this of it
 KEEP_DAYS = 7  # raw entries and sessions kept for dedup/attribution
 
@@ -57,7 +56,6 @@ def current_or_next_window(now: datetime, start: time, end: time, tz) -> tuple[d
         s, e = window_for(d, start, end, tz)
         if now < e:
             return d, s, e
-    raise AssertionError("unreachable")
 
 
 def nights(first: date, until: date, start: time, end: time, tz):

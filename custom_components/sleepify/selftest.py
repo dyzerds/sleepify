@@ -11,10 +11,9 @@ import time as _time
 from datetime import timedelta
 
 from homeassistant.components import persistent_notification
-from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
-from . import SIGNAL, TEST_GRACE_S, TICK_S, logic
+from . import TEST_GRACE_S, TICK_S, logic
 
 LEAD_S, LENGTH_S, YIELD_AT_S, RESTART_AT_S, LAG_S = 120, 900, 240, 660, 600
 
@@ -52,7 +51,6 @@ async def run(ctrl) -> None:
 
     def phase(text: str) -> None:
         r["state"] = f"running: {text}"
-        async_dispatcher_send(hass, SIGNAL)
 
     try:
         # Proof 1+2: starts at the window start
@@ -138,4 +136,3 @@ async def run(ctrl) -> None:
                f"{r['spotify_minutes']} min vs {r['observed_minutes']} min observed.")
     ctrl.logbook(summary)
     persistent_notification.async_create(hass, summary, title="Sleepify self-test", notification_id="sleepify_selftest")
-    async_dispatcher_send(hass, SIGNAL)

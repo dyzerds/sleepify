@@ -167,11 +167,10 @@ class Sleepify:
         dev, item = p.get("device") or {}, p.get("item") or {}
         return {"device": dev.get("name"), "device_id": dev.get("id"), "is_playing": bool(p.get("is_playing")),
                 "changed_ts": (p.get("timestamp") or 0) / 1000 or None,  # when Spotify last saw play/pause/skip
-                "track": item.get("name"), "artists": ", ".join(a["name"] for a in item.get("artists", [])),
-                "context": (p.get("context") or {}).get("uri")}
+                "track": item.get("name"), "artists": ", ".join(a["name"] for a in item.get("artists", []))}
 
     async def bot_device_id(self) -> str | None:
-        status, d = await self.api("GET", "/me/player/devices")
+        _, d = await self.api("GET", "/me/player/devices")
         return next((x["id"] for x in (d or {}).get("devices", []) if x["name"] == DEVICE_NAME), None)
 
     async def start_playback(self, uri: str) -> bool:
