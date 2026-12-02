@@ -67,7 +67,7 @@ class Sleepify:
         self.data: dict = {}
         self.state, self.reason = "idle", "starting"
         self.player: dict | None = None
-        self.bot_playing = False
+        self.bot_playing = True  # unknown after a (re)start: forces one /me/player read, so a bot left playing past the window is stopped
         self.other_device: str | None = None
         self.last_other_ts = 0.0
         self.last_tick_ts = _time.time()
@@ -95,6 +95,11 @@ class Sleepify:
             self.data["settings"].setdefault(k, v)
         self.data.setdefault("ledger", {})
         self.data.setdefault("nights", {})
+        t = self.data.get("test_window")  # a self-test window outlives an HA restart (proof 4b); its report does not
+        if t and t[1] > _time.time():
+            s, e = dt_util.utc_from_timestamp(t[0]), dt_util.utc_from_timestamp(t[1])
+            self.test = {"night": s.astimezone(dt_util.get_default_time_zone()).date(), "start": s, "end": e,
+                         "restored": True}
 
     def save(self) -> None:
         self.store.async_delay_save(lambda: self.data, 30)
@@ -270,6 +275,9 @@ class Sleepify:
         cutoff = Date.fromisoformat(st["cutoff"])
         playlist = logic.playlist_uri(st["playlist"])
         test = self.test
+        if test and test.get("restored") and now >= test["end"]:
+            self.test = test = None
+            self.data.pop("test_window", None)
         if test:
             night, ws, we = test["night"], test["start"], test["end"]
         else:

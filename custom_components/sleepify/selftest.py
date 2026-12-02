@@ -45,6 +45,8 @@ async def run(ctrl) -> None:
     s0, e0 = start.timestamp(), end.timestamp()
     ctrl.test = {"night": start.astimezone(dt_util.get_default_time_zone()).date(), "start": start, "end": end}
     ctrl.test_observed = 0.0
+    ctrl.data["test_window"] = [s0, e0]
+    await ctrl.async_save_now()
     r = ctrl.selftest = {"state": "running", "window_start": start.isoformat(), "window_end": end.isoformat()}
     running = lambda: ctrl.state == "running" and ctrl.bot_playing
 
@@ -112,6 +114,7 @@ async def run(ctrl) -> None:
         r["transitions"] = [f"{dt_util.utc_from_timestamp(ts).isoformat(timespec='seconds')} {a} → {b}: {why}"
                             for ts, a, b, why in ctrl.test.get("transitions", [])]
         ctrl.test = None
+        ctrl.data.pop("test_window", None)
         await ctrl.tick()
 
     # Proof 1: what Spotify logged for the window (recently-played lags, so wait)
