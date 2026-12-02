@@ -6,7 +6,8 @@ import json
 import logging
 import random
 import time as _time
-from datetime import date, datetime, time, timedelta
+# Aliased: the date.py and time.py platform modules become package attributes named date and time on import.
+from datetime import date as Date, datetime, time as Time, timedelta
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
@@ -117,7 +118,7 @@ class Sleepify:
     def skip_tonight(self) -> None:
         st = self.settings
         night, _, _ = logic.current_or_next_window(
-            dt_util.utcnow(), time.fromisoformat(st["window_start"]), time.fromisoformat(st["window_end"]),
+            dt_util.utcnow(), Time.fromisoformat(st["window_start"]), Time.fromisoformat(st["window_end"]),
             dt_util.get_default_time_zone())
         self.data["skip_night"] = night.isoformat()
         self.save()
@@ -247,9 +248,9 @@ class Sleepify:
                 self.test.setdefault("transitions", []).append((_time.time(), self.state, state, reason))
         self.state, self.reason = state, reason
 
-    def _roll_year(self, today: date) -> None:
+    def _roll_year(self, today: Date) -> None:
         st = self.settings
-        cutoff = date.fromisoformat(st["cutoff"])
+        cutoff = Date.fromisoformat(st["cutoff"])
         if today.year > cutoff.year:
             st["cutoff"] = cutoff.replace(year=today.year).isoformat()
             st["starting_minutes"] = 0
@@ -265,8 +266,8 @@ class Sleepify:
         ts, today = now.timestamp(), now.astimezone(tz).date()
         self._roll_year(today)
         st = self.settings
-        w_start, w_end = time.fromisoformat(st["window_start"]), time.fromisoformat(st["window_end"])
-        cutoff = date.fromisoformat(st["cutoff"])
+        w_start, w_end = Time.fromisoformat(st["window_start"]), Time.fromisoformat(st["window_end"])
+        cutoff = Date.fromisoformat(st["cutoff"])
         playlist = logic.playlist_uri(st["playlist"])
         test = self.test
         if test:
@@ -358,7 +359,7 @@ class Sleepify:
     def _publish(self, now, tz, today, night, ws, we, in_window, rec, tot, target_s, until, q, cutoff) -> None:
         st, led = self.settings, self.data["ledger"]
         entries, days = led.get("entries", {}), led.get("days", {})
-        w_start, w_end = time.fromisoformat(st["window_start"]), time.fromisoformat(st["window_end"])
+        w_start, w_end = Time.fromisoformat(st["window_start"]), Time.fromisoformat(st["window_end"])
         nxt = logic.window_for(night + timedelta(days=1), w_start, w_end, tz)[0] if in_window else ws
         tonight = ws, we
         last_night = night - timedelta(days=1)
