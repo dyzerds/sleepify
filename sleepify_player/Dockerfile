@@ -1,5 +1,7 @@
-# Upstream image only ships linux/amd64 and linux/arm64, hence the arch list in config.yaml.
-FROM ghcr.io/devgianlu/go-librespot:v0.10.7
-RUN apk add --no-cache pulseaudio-utils
+# Debian (glibc) because Soloist is a glibc binary; trixie ships glibc 2.41, the version Spotify names for Raspberry Pi OS.
+FROM debian:trixie-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl jq pulseaudio-utils \
+ && rm -rf /var/lib/apt/lists/*
 COPY run.sh /run.sh
 CMD ["/bin/sh", "/run.sh"]

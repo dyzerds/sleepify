@@ -8,15 +8,15 @@ A personal Home Assistant project. It plays a Spotify playlist on your own accou
 - Home Assistant OS (amd64 or aarch64) with HACS.
 - Spotify Premium.
 - A Spotify developer app with the redirect URI `https://my.home-assistant.io/redirect/oauth`.
-- Your account must still be allowed to use librespot-based players (see [librespot#1649](https://github.com/librespot-org/librespot/issues/1649)).
+- A Spotify Soloist API key, from developer.spotify.com/dashboard/soloist.
 
 ## Install
 1. **Player:**
    1. Go to Settings → Add-ons → Add-on Store → ⋮ → Repositories, and add this repository's URL.
-   2. Install **Sleepify Player** and start it.
-   3. Open its log and enter the code it shows at spotify.com/pair.
+   2. Install **Sleepify Player**, put your Soloist API key in its Configuration tab, and start it.
+   3. Pair once: in the Spotify app on the same network, open the device picker, select **Sleepify**, and start playback.
 2. **Integration:** in HACS, go to ⋮ → Custom repositories, add this URL with category *Integration*, then download **Sleepify** and restart Home Assistant. *(Not released yet.)*
 
 ## Layout
-- `sleepify_player/`: the add-on, a wrapper around [go-librespot](https://github.com/devgianlu/go-librespot).
+- `sleepify_player/`: the add-on. It fetches [Spotify Soloist](https://developer.spotify.com/documentation/soloist) from Spotify's CDN at start; the binary is not part of this repository.
 - `custom_components/sleepify/`: the integration.
