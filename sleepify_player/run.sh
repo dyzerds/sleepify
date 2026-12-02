@@ -30,7 +30,6 @@ while :; do
     echo "WARN: download failed, using the existing build"
   fi
   rm -rf /tmp/dl
-  "$BIN" --version
   "$BIN" --device-name Sleepify --api-key "$KEY" --data-dir /data/state --cache-dir /tmp/cache --cache-size 100
   rc=$?
   [ "$rc" -eq 10 ] || exit "$rc"
