@@ -1,13 +1,11 @@
 name: Sleepify Player
-version: "1.0.2"
+version: "1.0.3"
 slug: sleepify_player
 description: Headless Spotify Connect receiver (Spotify Soloist) for the Sleepify integration
 url: https://developer.spotify.com/documentation/soloist
 arch:
   - amd64
   - aarch64
-startup: application
-boot: auto
 audio: true
 # Spotify app device picker finds Soloist on the local network (first pairing).
 host_network: true

@@ -31,7 +31,6 @@ while :; do
   fi
   rm -rf /tmp/dl
   "$BIN" --version
-  ldd "$BIN" | grep "not found"
   "$BIN" --device-name Sleepify --api-key "$KEY" --data-dir /data/state --cache-dir /tmp/cache --cache-size 100
   rc=$?
   [ "$rc" -eq 10 ] || exit "$rc"
