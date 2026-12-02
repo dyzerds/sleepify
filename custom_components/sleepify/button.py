@@ -13,5 +13,5 @@ class SleepifyButton(SleepifyEntity, ButtonEntity):
     async def async_press(self) -> None:
         if self.key == "skip_tonight":
             self.ctrl.skip_tonight()
-        elif self.ctrl.test is None:
+        else:  # selftest.run returns at once while a test window is active
             self.hass.async_create_background_task(selftest.run(self.ctrl), "sleepify_selftest")

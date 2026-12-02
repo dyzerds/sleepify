@@ -116,7 +116,7 @@ def ingest(items: list, led: dict, playlist_uri: str, tz, now: datetime) -> dict
     """Add recently-played items to the ledger once each.
 
     items: [{"played_at": datetime, "duration_s": float, "context_uri": str|None}] in any order.
-    led: {"entries": {iso: [seconds, "bot"|"own"]}, "days": {date: [bot_s, own_s]}, "sessions": [[start, end|None]]}
+    led: {"entries": {iso: [seconds, "bot"|"own"|"seed"]},"days": {date: [bot_s, own_s]}, "sessions": [[start, end|None]]}
     A play is the bot's when it came from the configured playlist inside a recorded bot session.
     Returns {"new": n, "gap": bool}; gap means all items are newer than the newest known entry, so plays
     between polls may have been missed.
@@ -125,8 +125,7 @@ def ingest(items: list, led: dict, playlist_uri: str, tz, now: datetime) -> dict
     sessions = led.setdefault("sessions", [])
     seeding = not led.get("seeded")  # first poll: plays from before install are already in starting minutes
     led["seeded"] = True
-    known = sorted(entries)
-    gap = bool(known) and len(items) >= 50 and min(i["played_at"] for i in items).isoformat() > known[-1]
+    gap = bool(entries) and len(items) >= 50 and min(i["played_at"] for i in items).isoformat() > max(entries)
     new = 0
     for it in sorted(items, key=lambda i: i["played_at"]):
         key = it["played_at"].isoformat()
