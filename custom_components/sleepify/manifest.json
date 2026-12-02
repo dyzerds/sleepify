@@ -1,0 +1,13 @@
+{
+  "domain": "sleepify",
+  "name": "Sleepify",
+  "codeowners": ["@dyzerds"],
+  "config_flow": true,
+  "dependencies": ["application_credentials"],
+  "after_dependencies": ["hassio", "logbook"],
+  "documentation": "https://github.com/dyzerds/sleepify",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/dyzerds/sleepify/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
