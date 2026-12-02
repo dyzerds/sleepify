@@ -125,11 +125,9 @@ async def run(ctrl) -> None:
     await asyncio.sleep(LAG_S)
     ctrl.last_poll_ts = 0
     await ctrl.tick()
-    entries = ctrl.data["ledger"].get("entries", {})
-    lo, hi = start.isoformat(), (end + timedelta(seconds=logic.BOT_SLACK_S)).isoformat()
-    logged = [k for k, v in entries.items() if lo <= k <= hi and v[1] == "bot"]
+    logged = logic.logged(ctrl.data["ledger"].get("entries", {}), start, end)
     r["spotify_entries"] = len(logged)
-    r["spotify_minutes"] = round(logic.logged_between(entries, start, end) / 60, 1)
+    r["spotify_minutes"] = round(sum(logged) / 60, 1)
     r["gap_minutes"] = round(r["spotify_minutes"] - r["observed_minutes"], 1)
     checks = [r.get("start_pass"), r.get("end_pass"), r.get("restart_pass"), r["spotify_entries"] > 0]
     if "yield_pass" in r:

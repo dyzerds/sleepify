@@ -120,11 +120,12 @@ class Sleepify:
         self.save()
         await self.tick()
 
+    @property
+    def window(self) -> tuple[Time, Time]:
+        return Time.fromisoformat(self.settings["window_start"]), Time.fromisoformat(self.settings["window_end"])
+
     def skip_tonight(self) -> None:
-        st = self.settings
-        night, _, _ = logic.current_or_next_window(
-            dt_util.utcnow(), Time.fromisoformat(st["window_start"]), Time.fromisoformat(st["window_end"]),
-            dt_util.get_default_time_zone())
+        night, _, _ = logic.current_or_next_window(dt_util.utcnow(), *self.window, dt_util.get_default_time_zone())
         self.data["skip_night"] = night.isoformat()
         self.save()
         self.hass.async_create_task(self.tick())
@@ -271,7 +272,7 @@ class Sleepify:
         ts, today = now.timestamp(), now.astimezone(tz).date()
         self._roll_year(today)
         st = self.settings
-        w_start, w_end = Time.fromisoformat(st["window_start"]), Time.fromisoformat(st["window_end"])
+        w_start, w_end = self.window
         cutoff = Date.fromisoformat(st["cutoff"])
         playlist = logic.playlist_uri(st["playlist"])
         test = self.test
@@ -362,14 +363,13 @@ class Sleepify:
         if state == "error" and "cutoff" in reason:
             self.notify("cutoff", reason)
         self._set_state(state, reason)
-        self._publish(now, tz, today, night, ws, we, in_window, rec, tot, target_s, until, q, cutoff)
+        self._publish(tz, today, night, ws, we, in_window, rec, tot, target_s, until, q, cutoff)
 
-    def _publish(self, now, tz, today, night, ws, we, in_window, rec, tot, target_s, until, q, cutoff) -> None:
-        st, led = self.settings, self.data["ledger"]
+    def _publish(self, tz, today, night, ws, we, in_window, rec, tot, target_s, until, q, cutoff) -> None:
+        led = self.data["ledger"]
         entries, days = led.get("entries", {}), led.get("days", {})
-        w_start, w_end = Time.fromisoformat(st["window_start"]), Time.fromisoformat(st["window_end"])
+        w_start, w_end = self.window
         nxt = logic.window_for(night + timedelta(days=1), w_start, w_end, tz)[0] if in_window else ws
-        tonight = ws, we
         last_night = night - timedelta(days=1)
         lw = logic.window_for(last_night, w_start, w_end, tz)
         last_rec = self.data["nights"].get(last_night.isoformat(), {})
@@ -403,8 +403,8 @@ class Sleepify:
             "days_to_cutoff": (cutoff - today).days,
             "pace": pc["status"] if target_s else None,
             "tonight_quota": m(rec["quota"]) if rec and "quota" in rec else m(q["quota"]),
-            "bot_minutes_tonight": m(logic.logged_between(entries, *tonight)),
-            "last_night": m(logic.logged_between(entries, *lw)),
+            "bot_minutes_tonight": m(sum(logic.logged(entries, ws, we))),
+            "last_night": m(sum(logic.logged(entries, *lw))),
             "bot_minutes_today": m(today_rec[0]),
             "own_minutes_today": m(today_rec[1]),
             "projected_total": m(pc["projected"]) if target_s else None,

@@ -158,10 +158,10 @@ def totals(days: dict, starting_min: float, cutoff: date) -> dict:
     return {"counted": starting_min * 60 + bot, "total": starting_min * 60 + bot + own}
 
 
-def logged_between(entries: dict, start: datetime, end: datetime, who: str = "bot") -> float:
-    """Seconds Spotify logged for `who` with played_at in [start, end + slack]."""
+def logged(entries: dict, start: datetime, end: datetime, who: str = "bot") -> list:
+    """Seconds of each play Spotify logged for `who` with played_at in [start, end + slack]."""
     lo, hi = start.isoformat(), (end + timedelta(seconds=BOT_SLACK_S)).isoformat()
-    return sum(v[0] for k, v in entries.items() if lo <= k <= hi and v[1] == who)
+    return [v[0] for k, v in entries.items() if lo <= k <= hi and v[1] == who]
 
 
 # ---------- state ----------
