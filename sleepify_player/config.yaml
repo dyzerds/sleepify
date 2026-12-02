@@ -1,0 +1,11 @@
+name: Sleepify Player
+version: "0.10.7-1"
+slug: sleepify_player
+description: Headless Spotify Connect receiver (go-librespot) for the Sleepify integration
+url: https://github.com/devgianlu/go-librespot
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+audio: true

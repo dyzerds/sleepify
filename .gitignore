@@ -1,0 +1,11 @@
+# Whitelist: only files Home Assistant needs are published. Everything else stays local.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/repository.yaml
+!/hacs.json
+!/custom_components/
+!/sleepify_player/
+__pycache__/
+*.pyc
