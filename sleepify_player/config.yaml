@@ -1,5 +1,5 @@
 name: Sleepify Player
-version: "1.0.0"
+version: "1.0.1"
 slug: sleepify_player
 description: Headless Spotify Connect receiver (Spotify Soloist) for the Sleepify integration
 url: https://developer.spotify.com/documentation/soloist
