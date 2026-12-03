@@ -405,7 +405,7 @@ class Sleepify:
             "total_listened_minutes": m(tot["total"]),
             "remaining_minutes": m(max(0, target_s - tot["counted"])),
             "progress_percent": round(100 * tot["counted"] / target_s, 1) if target_s else None,
-            "days_to_cutoff": (cutoff - today).days,
+            "days_to_cutoff": (cutoff - max(today, Date(cutoff.year, 1, 1))).days,  # Wrapped counts from Jan 1
             "pace": pc["status"] if target_s else None,
             "tonight_quota": m(rec["quota"]) if rec and "quota" in rec else m(q["quota"]),
             "bot_minutes_tonight": m(sum(logic.logged(entries, ws, we))),
