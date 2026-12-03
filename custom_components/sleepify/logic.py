@@ -70,8 +70,9 @@ def nights(first: date, until: date, start: time, end: time, tz):
 
 def quota(night: date, remaining_s: float, until: date, start: time, end: time, tz) -> dict:
     """Tonight's quota = remaining / nights left before the deadline, capped at tonight's window length.
-    Infeasible when remaining exceeds the summed length of every window left."""
-    wins = list(nights(night, until, start, end, tz))
+    Infeasible when remaining exceeds the summed length of every window left.
+    Nights before Jan 1 of the deadline's year are not counted: Wrapped counts from Jan 1."""
+    wins = list(nights(max(night, date(until.year, 1, 1)), until, start, end, tz))
     lengths = [(e - s).total_seconds() for _, s, e in wins]
     remaining_s = max(0.0, remaining_s)
     q = min(remaining_s / len(wins), lengths[0]) if wins else 0.0
@@ -83,7 +84,7 @@ def quota(night: date, remaining_s: float, until: date, start: time, end: time, 
 def pace(counted_s: float, target_s: float, days: dict, today: date, until: date, capacity_s: float) -> dict:
     """projected = counted + average daily bot seconds (last 7 full days) x days left to the deadline."""
     week = [days.get((today - timedelta(days=i)).isoformat(), [0, 0])[0] for i in range(1, 8)]
-    days_left = max(0, (until - today).days)
+    days_left = max(0, (until - max(today, date(until.year, 1, 1))).days)  # Wrapped counts from Jan 1
     projected = counted_s + sum(week) / 7 * days_left
     if target_s - counted_s > capacity_s:
         status = "infeasible"

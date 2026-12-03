@@ -35,7 +35,8 @@ GRACE_S, TEST_GRACE_S = 300, 30
 MISSING_S = 300  # notify when the player device is missing this long while it should play
 TOKEN_LIFE_S = 182 * 86400  # Spotify refresh tokens die 6 months after authorization
 DEFAULTS = {"target": 0, "starting_minutes": 0, "buffer_days": 21, "window_start": "01:00:00",
-            "window_end": "08:00:00", "cutoff": "2027-11-15", "playlist": "", "paused": False}
+            "window_end": "08:00:00", "cutoff": "2027-11-15", "playlist": "", "paused": False,
+            "manual": False}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -113,7 +114,7 @@ class Sleepify:
 
     async def set(self, key: str, value) -> None:
         self.settings[key] = value
-        if key not in ("paused", "playlist"):
+        if key not in ("paused", "playlist", "manual"):
             # quota inputs changed: recompute tonight's quota on the next tick
             for rec in self.data["nights"].values():
                 rec.pop("quota", None)
@@ -283,12 +284,13 @@ class Sleepify:
         else:
             night, ws, we = logic.current_or_next_window(now, w_start, w_end, tz)
         in_window = ws <= now < we
+        manual = st["manual"] and not test  # Play now: plays outside the window and past the quota
 
         if ts - self.last_poll_ts >= POLL_S:
             await self.poll_recent(now, tz, playlist)
 
         # /me/player only while it matters: window open or the bot may still be playing
-        if in_window or self.bot_playing or self.state == "yielded":
+        if in_window or manual or self.bot_playing or self.state == "yielded":
             self.player = await self.read_player()
         else:
             self.player = None
@@ -334,12 +336,14 @@ class Sleepify:
             idle = "playlist not set" if not st["playlist"] else "playlist link not recognized"
         elif test:
             idle = None if in_window else "outside self-test window"
-        elif not st["target"]:
-            idle = "target not set"
         elif now < ys:
             idle = f"Wrapped {cutoff.year} counting starts on Jan 1"
         elif now >= ye:
             idle = "Wrapped window closed"
+        elif manual:
+            pass  # ignores the target, the window, the quota deadline and Skip tonight
+        elif not st["target"]:
+            idle = "target not set"
         elif tot["counted"] >= target_s:
             idle = "target reached"
         elif not in_window:
@@ -348,11 +352,13 @@ class Sleepify:
             idle = "past the quota deadline"
         elif self.data.get("skip_night") == night.isoformat():
             idle = "skipping tonight"
-        quota_met = rec is not None and rec.get("observed", 0) >= rec.get("quota", 0)
+        quota_met = not manual and rec is not None and rec.get("observed", 0) >= rec.get("quota", 0)
         state, reason = logic.decide(
             config_error=logic.cutoff_error(cutoff), paused=st["paused"] and not test, idle_reason=idle,
             quota_met=quota_met, other_device=self.other_device, since_other_s=ts - self.last_other_ts,
             grace_s=TEST_GRACE_S if test else GRACE_S)
+        if state == "running" and manual:
+            reason = "Play now is on"
 
         if state == "running" and not self.bot_playing:
             if not await self.start_playback(playlist):

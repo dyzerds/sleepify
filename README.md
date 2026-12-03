@@ -20,10 +20,11 @@ A personal Home Assistant project. It plays a Spotify playlist on your own accou
 4. On the **Sleepify** device, set **Target minutes**, **Starting minutes** and **Playlist**. The window (01:00–08:00), **Buffer days** (21) and **Estimated cutoff** have defaults.
 
 ## How it works
-- During the window it plays the playlist on the **Sleepify** device until tonight's quota is met. Quota = minutes remaining ÷ nights left before (cutoff − buffer), capped at the window length.
+- During the window it plays the playlist on the **Sleepify** device until tonight's quota is met. Quota = minutes remaining ÷ nights left before (cutoff − buffer), capped at the window length. Nights count from Jan 1, because Wrapped counts from Jan 1; the bot does not play in December.
 - It never takes playback from another device. While you play elsewhere it waits, and it resumes 5 minutes after you stop.
 - Minutes come only from Spotify's recently-played log. Bot plays count toward the target. Your own listening is tracked in **Total listened minutes** but does not lower the quota.
 - Spotify logins expire 6 months after authorization. **Re-auth days left** counts down, and Home Assistant asks you to log in again when needed.
+- **Play now** makes the bot play outside the window and past tonight's quota, until you turn it off. It still yields to your own listening and does not play before Jan 1.
 - **Run self-test** runs a 15-minute live test window (start, yield to your phone, player restart, end) and reports in the **Self-test** sensor.
 
 ## Layout

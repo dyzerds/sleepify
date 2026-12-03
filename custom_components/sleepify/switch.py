@@ -1,11 +1,12 @@
-"""Pause switch: while on, the bot does not play (and stops if it is playing)."""
+"""Paused: while on, the bot does not play (and stops if it is playing).
+Play now: while on, the bot plays outside the window and past the quota, until turned off."""
 from homeassistant.components.switch import SwitchEntity
 
 from . import SleepifyEntity
 
 
 async def async_setup_entry(hass, entry, add) -> None:
-    add([SleepifySwitch(entry.runtime_data, "paused", "Paused")])
+    add([SleepifySwitch(entry.runtime_data, "paused", "Paused"), SleepifySwitch(entry.runtime_data, "manual", "Play now")])
 
 
 class SleepifySwitch(SleepifyEntity, SwitchEntity):
